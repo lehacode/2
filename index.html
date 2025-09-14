@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📋 Hệ thống Giao việc</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .user-selection {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .sound-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        select, input[type="text"] {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+            width: 100%;
+        }
+
+        select:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.2);
+        }
+
+        .add-user {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .add-task {
+            display: grid;
+            grid-template-columns: 2fr 1fr auto;
+            gap: 10px;
+            margin-bottom: 30px;
+            align-items: end;
+        }
+
+        #taskInput {
+            grid-column: 1;
+        }
+
+        #assigneeSelect {
+            grid-column: 2;
+        }
+
+        #addBtn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: transform 0.2s ease;
+            grid-column: 3;
+        }
+
+        #addBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(40, 167, 69, 0.3);
+        }
+
+        .btn.danger {
+            background: linear-gradient(45deg, #dc3545, #c82333);
+        }
+
+        .btn.muted {
+            background: linear-gradient(45deg, #6c757d, #5a6268);
+        }
+
+        .task-list {
+            list-style: none;
+        }
+
+        .task-item {
+            background: #f8f9fa;
+            margin-bottom: 15px;
+            padding: 20px;
+            border-radius: 15px;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s ease;
+            border-left: 5px solid #667eea;
+        }
+
+        .task-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .task-item.completed {
+            background: #e8f5e8;
+            border-left-color: #28a745;
+        }
+
+        .task-item.overdue {
+            border-left-color: #dc3545;
+            background: #ffeaea;
+        }
+
+        .task-checkbox {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 3px solid #667eea;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .task-checkbox.checked {
+            background: #28a745;
+            border-color: #28a745;
+        }
+
+        .task-checkbox.checked::after {
+            content: "✓";
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-text {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .task-item.completed .task-text {
+            text-decoration: line-through;
+            color: #666;
+        }
+
+        .task-meta {
+            font-size: 14px;
+            color: #666;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .task-assignee {
+            background: #e3f2fd;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #1976d2;
+            display: inline-block;
+        }
+
+        .task-status {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-overdue {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .completion-info {
+            font-size: 12px;
+            color: #28a745;
+            font-style: italic;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .delete-btn:hover {
+            background: #c82333;
+            transform: scale(1.1);
+        }
+
+        .stats {
+            margin-top: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .no-tasks {
+            text-align: center;
+            color: #666;
+            font-size: 18px;
+            padding: 40px;
+            font-style: italic;
+        }
+
+        .celebration {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            z-index: 1000;
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.5);
+            transition: all 0.3s ease;
+            box-shadow: 0 20px 40px rgba(40, 167, 69, 0.3);
+            text-align: center;
+        }
+
+        .celebration.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .user-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .user-chip {
+            background: #f8f9fa;
+            padding: 8px 12px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .remove-user {
+            background: #dc3545;
+            color: white;
+            border: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (max-width: 768px) {
+            .add-task {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            
+            #taskInput, #assigneeSelect, #addBtn {
+                grid-column: 1;
+            }
+            
+            .task-item {
+                grid-template-columns: auto 1fr auto;
+                gap: 10px;
+            }
+            
+            .task-meta {
+                grid-column: 1 / -1;
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 Hệ thống Giao việc</h1>
+        
+        <div class="header-controls">
+            <div class="user-selection">
+                <h3>👥 Quản lý Nhân viên</h3>
+                <div class="add-user">
+                    <input type="text" id="newUserInput" placeholder="Tên nhân viên mới...">
+                    <button class="btn" onclick="taskManager.addUser()">Thêm NV</button>
+                </div>
+                <div class="user-list" id="userList"></div>
+            </div>
+            
+            <div class="sound-controls">
+                <button class="btn" id="soundToggle">🔊 Âm thanh</button>
+                <button class="btn" onclick="taskManager.exportData()">📊 Xuất dữ liệu</button>
+            </div>
+        </div>
+
+        <div class="filters">
+            <button class="filter-btn active" onclick="taskManager.setFilter('all')">Tất cả</button>
+            <button class="filter-btn" onclick="taskManager.setFilter('pending')">Đang chờ</button>
+            <button class="filter-btn" onclick="taskManager.setFilter('completed')">Hoàn thành</button>
+            <button class="filter-btn" onclick="taskManager.setFilter('overdue')">Quá hạn</button>
+        </div>
+        
+        <div class="add-task">
+            <input type="text" id="taskInput" placeholder="Mô tả công việc..." maxlength="200">
+            <select id="assigneeSelect">
+                <option value="">Chọn người thực hiện</option>
+            </select>
+            <button id="addBtn">Giao việc</button>
+        </div>
+
+        <ul class="task-list" id="taskList">
+            <!-- Tasks will be added here -->
+        </ul>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalTasks">0</div>
+                <div class="stat-label">Tổng công việc</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="completedTasks">0</div>
+                <div class="stat-label">Đã hoàn thành</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="pendingTasks">0</div>
+                <div class="stat-label">Đang chờ</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="overdueTasks">0</div>
+                <div class="stat-label">Quá hạn</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="celebration" id="celebration">
+        <div id="celebrationText">🎉 Hoàn thành xuất sắc! 🎉</div>
+        <div style="font-size: 16px; margin-top: 10px;" id="celebrationDetails"></div>
+    </div>
+
+    <script>
+        class TaskManager {
+            constructor() {
+                this.tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+                this.users = JSON.parse(localStorage.getItem('users')) || ['Admin'];
+                this.taskIdCounter = parseInt(localStorage.getItem('taskIdCounter')) || 1;
+                this.soundEnabled = localStorage.getItem('soundEnabled') !== 'false';
+                this.volume = parseFloat(localStorage.getItem('volume')) || 0.7;
+                this.currentFilter = 'all';
+                
+                this.taskInput = document.getElementById('taskInput');
+                this.assigneeSelect = document.getElementById('assigneeSelect');
+                this.addBtn = document.getElementById('addBtn');
+                this.taskList = document.getElementById('taskList');
+                this.newUserInput = document.getElementById('newUserInput');
+                this.userList = document.getElementById('userList');
+                this.soundToggle = document.getElementById('soundToggle');
+                this.celebration = document.getElementById('celebration');
+                this.celebrationText = document.getElementById('celebrationText');
+                this.celebrationDetails = document.getElementById('celebrationDetails');
+                
+                this.audioContext = null;
+                
+                this.init();
+            }
+
+            init() {
+                this.addBtn.addEventListener('click', () => this.addTask());
+                this.taskInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.addTask();
+                    }
+                });
+
+                this.newUserInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.addUser();
+                    }
+                });
+
+                this.soundToggle.addEventListener('click', () => this.toggleSound());
+
+                this.updateSoundToggle();
+                this.renderUsers();
+                this.updateAssigneeSelect();
+                this.renderTasks();
+                this.updateStats();
+            }
+
+            addUser() {
+                const userName = this.newUserInput.value.trim();
+                if (userName === '' || this.users.includes(userName)) return;
+
+                this.users.push(userName);
+                this.newUserInput.value = '';
+                this.saveToLocalStorage();
+                this.renderUsers();
+                this.updateAssigneeSelect();
+            }
+
+            removeUser(userName) {
+                if (userName === 'Admin') {
+                    alert('Không thể xóa tài khoản Admin!');
+                    return;
+                }
+                
+                if (confirm(`Bạn có chắc muốn xóa nhân viên "${userName}"?`)) {
+                    this.users = this.users.filter(user => user !== userName);
+                    this.saveToLocalStorage();
+                    this.renderUsers();
+                    this.updateAssigneeSelect();
+                    this.renderTasks();
+                }
+            }
+
+            renderUsers() {
+                this.userList.innerHTML = '';
+                this.users.forEach(user => {
+                    const userChip = document.createElement('div');
+                    userChip.className = 'user-chip';
+                    userChip.innerHTML = `
+                        <span>👤 ${user}</span>
+                        ${user !== 'Admin' ? `<button class="remove-user" onclick="taskManager.removeUser('${user}')" title="Xóa nhân viên">×</button>` : ''}
+                    `;
+                    this.userList.appendChild(userChip);
+                });
+            }
+
+            updateAssigneeSelect() {
+                this.assigneeSelect.innerHTML = '<option value="">Chọn người thực hiện</option>';
+                this.users.forEach(user => {
+                    const option = document.createElement('option');
+                    option.value = user;
+                    option.textContent = user;
+                    this.assigneeSelect.appendChild(option);
+                });
+            }
+
+            addTask() {
+                const taskText = this.taskInput.value.trim();
+                const assignee = this.assigneeSelect.value;
+                
+                if (taskText === '' || assignee === '') {
+                    alert('Vui lòng nhập đầy đủ mô tả công việc và chọn người thực hiện!');
+                    return;
+                }
+
+                const task = {
+                    id: this.taskIdCounter++,
+                    text: taskText,
+                    assignee: assignee,
+                    createdAt: new Date().toISOString(),
+                    createdBy: 'Admin',
+                    completed: false,
+                    completedAt: null,
+                    completedBy: null,
+                    dueDate: null
+                };
+
+                this.tasks.unshift(task);
+                this.taskInput.value = '';
+                this.assigneeSelect.value = '';
+                this.saveToLocalStorage();
+                this.renderTasks();
+                this.updateStats();
+            }
+
+            toggleTask(taskId) {
+                const task = this.tasks.find(t => t.id === taskId);
+                if (!task) return;
+
+                if (!task.completed) {
+                    const completedBy = prompt(`Ai đã hoàn thành công việc "${task.text}"?\n(Để trống = ${task.assignee})`);
+                    if (completedBy === null) return;
+                    
+                    task.completed = true;
+                    task.completedAt = new Date().toISOString();
+                    task.completedBy = completedBy.trim() || task.assignee;
+                    
+                    this.playCompletionSound();
+                    this.showCelebration(task);
+                } else {
+                    task.completed = false;
+                    task.completedAt = null;
+                    task.completedBy = null;
+                }
+                
+                this.saveToLocalStorage();
+                this.renderTasks();
+                this.updateStats();
+            }
+
+            deleteTask(taskId) {
+                if (confirm('Bạn có chắc muốn xóa công việc này?')) {
+                    this.tasks = this.tasks.filter(t => t.id !== taskId);
+                    this.saveToLocalStorage();
+                    this.renderTasks();
+                    this.updateStats();
+                }
+            }
+
+            setFilter(filter) {
+                this.currentFilter = filter;
+                document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+                event.target.classList.add('active');
+                this.renderTasks();
+            }
+
+            getFilteredTasks() {
+                switch(this.currentFilter) {
+                    case 'completed':
+                        return this.tasks.filter(task => task.completed);
+                    case 'pending':
+                        return this.tasks.filter(task => !task.completed);
+                    case 'overdue':
+                        const threeDaysAgo = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000);
+                        return this.tasks.filter(task => 
+                            !task.completed && new Date(task.createdAt) < threeDaysAgo
+                        );
+                    default:
+                        return this.tasks;
+                }
+            }
+
+            renderTasks() {
+                this.taskList.innerHTML = '';
+                const filteredTasks = this.getFilteredTasks();
+
+                if (filteredTasks.length === 0) {
+                    this.taskList.innerHTML = '<li class="no-tasks">Không có công việc nào</li>';
+                    return;
+                }
+
+                filteredTasks.forEach(task => {
+                    const taskItem = document.createElement('li');
+                    const isOverdue = !task.completed && this.isOverdue(task);
+                    
+                    taskItem.className = `task-item ${task.completed ? 'completed' : ''} ${isOverdue ? 'overdue' : ''}`;
+                    
+                    taskItem.innerHTML = `
+                        <div class="task-checkbox ${task.completed ? 'checked' : ''}" 
+                             onclick="taskManager.toggleTask(${task.id})"></div>
+                        <div class="task-content">
+                            <div class="task-text">${this.escapeHtml(task.text)}</div>
+                            <div class="task-meta">
+                                <div>
+                                    <span class="task-assignee">👤 ${task.assignee}</span>
+                                    <span class="task-status ${this.getStatusClass(task)}">
+                                        ${this.getStatusText(task)}
+                                    </span>
+                                </div>
+                                <div>📅 Tạo: ${this.formatDate(task.createdAt)}</div>
+                                ${task.completed ? `
+                                <div class="completion-info">
+                                    ✅ Hoàn thành bởi: ${task.completedBy} lúc ${this.formatDateTime(task.completedAt)}
+                                </div>` : ''}
+                            </div>
+                        </div>
+                        <button class="delete-btn" onclick="taskManager.deleteTask(${task.id})" 
+                                title="Xóa công việc">×</button>
+                    `;
+
+                    this.taskList.appendChild(taskItem);
+                });
+            }
+
+            isOverdue(task) {
+                const threeDaysAgo = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000);
+                return new Date(task.createdAt) < threeDaysAgo;
+            }
+
+            getStatusClass(task) {
+                if (task.completed) return 'status-completed';
+                if (this.isOverdue(task)) return 'status-overdue';
+                return 'status-pending';
+            }
+
+            getStatusText(task) {
+                if (task.completed) return 'Hoàn thành';
+                if (this.isOverdue(task)) return 'Quá hạn';
+                return 'Đang chờ';
+            }
+
+            updateStats() {
+                const total = this.tasks.length;
+                const completed = this.tasks.filter(task => task.completed).length;
+                const pending = this.tasks.filter(task => !task.completed).length;
+                const overdue = this.tasks.filter(task => !task.completed && this.isOverdue(task)).length;
+                
+                document.getElementById('totalTasks').textContent = total;
+                document.getElementById('completedTasks').textContent = completed;
+                document.getElementById('pendingTasks').textContent = pending;
+                document.getElementById('overdueTasks').textContent = overdue;
+            }
+
+            playCompletionSound() {
+                if (!this.soundEnabled) return;
+
+                try {
+                    if ('speechSynthesis' in window && this.isDesktop()) {
+                        const utterance = new SpeechSynthesisUtterance('Tuyệt vời! Công việc đã hoàn thành');
+                        utterance.lang = 'vi-VN';
+                        utterance.rate = 0.9;
+                        utterance.pitch = 1.2;
+                        utterance.volume = this.volume;
+                        speechSynthesis.speak(utterance);
+                    } else {
+                        this.playSuccessBeep();
+                    }
+                } catch (error) {
+                    console.log('Không thể phát âm thanh:', error);
+                }
+            }
+
+            playSuccessBeep() {
+                try {
+                    if (!this.audioContext) {
+                        this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    }
+
+                    const frequencies = [523.25, 659.25, 783.99, 1046.50];
+                    const duration = 0.15;
+
+                    frequencies.forEach((freq, index) => {
+                        setTimeout(() => {
+                            this.playBeep(freq, duration);
+                        }, index * 100);
+                    });
+
+                } catch (error) {
+                    if ('vibrate' in navigator) {
+                        navigator.vibrate([100, 50, 100, 50, 200]);
+                    }
+                }
+            }
+
+            playBeep(frequency, duration) {
+                const oscillator = this.audioContext.createOscillator();
+                const gainNode = this.audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(this.audioContext.destination);
+
+                oscillator.frequency.value = frequency;
+                oscillator.type = 'sine';
+
+                gainNode.gain.setValueAtTime(0, this.audioContext.currentTime);
+                gainNode.gain.linearRampToValueAtTime(this.volume * 0.3, this.audioContext.currentTime + 0.01);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, this.audioContext.currentTime + duration);
+
+                oscillator.start(this.audioContext.currentTime);
+                oscillator.stop(this.audioContext.currentTime + duration);
+            }
+
+            isDesktop() {
+                return !/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            }
+
+            showCelebration(task) {
+                this.celebrationText.textContent = '🎉 Hoàn thành xuất sắc! 🎉';
+                this.celebrationDetails.textContent = `${task.completedBy} đã hoàn thành: ${task.text}`;
+                
+                this.celebration.classList.add('show');
+                setTimeout(() => {
+                    this.celebration.classList.remove('show');
+                }, 3000);
+            }
+
+            toggleSound() {
+                this.soundEnabled = !this.soundEnabled;
+                this.updateSoundToggle();
+                this.saveToLocalStorage();
+            }
+
+            updateSoundToggle() {
+                this.soundToggle.textContent = this.soundEnabled ? '🔊 Âm thanh' : '🔇 Âm thanh';
+                this.soundToggle.className = this.soundEnabled ? 'btn' : 'btn muted';
+            }
+
+            formatDate(dateString) {
+                return new Date(dateString).toLocaleDateString('vi-VN');
+            }
+
+            formatDateTime(dateString) {
+                return new Date(dateString).toLocaleString('vi-VN');
+            }
+
+            exportData() {
+                const data = {
+                    tasks: this.tasks,
+                    users: this.users,
+                    exportDate: new Date().toISOString(),
+                    stats: {
+                        total: this.tasks.length,
+                        completed: this.tasks.filter(t => t.completed).length,
+                        pending: this.tasks.filter(t => !t.completed).length
+                    }
+                };
+
+                const dataStr = JSON.stringify(data, null, 2);
+                const dataBlob = new Blob([dataStr], {type: 'application/json'});
+                
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(dataBlob);
+                link.download = `task-report-${new Date().toISOString().split('T')[0]}.json`;
+                link.click();
+            }
+
+            saveToLocalStorage() {
+                localStorage.setItem('tasks', JSON.stringify(this.tasks));
+                localStorage.setItem('users', JSON.stringify(this.users));
+                localStorage.setItem('taskIdCounter', this.taskIdCounter.toString());
+                localStorage.setItem('soundEnabled', this.soundEnabled.toString());
+                localStorage.setItem('volume', this.volume.toString());
+            }
+
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+        }
+
+        // Khởi tạo ứng dụng
+        const taskManager = new TaskManager();
+    </script>
+</body>
+</html>
